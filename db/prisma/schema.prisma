@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ChatType {
+  DIRECT
+  GROUP
+}
+
+enum ConversationRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  username  String   @unique
+  email     String   @unique
+  password  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions Session[]
+
+  createdChats Chat[]       @relation("ChatCreator")
+  memberships ChatMember[]
+  messages    Message[]
+
+  directChatsOne DirectChat[] @relation("DirectChatUserOne")
+  directChatsTwo DirectChat[] @relation("DirectChatUserTwo")
+
+  sentRequests     FriendRequest[] @relation("RequestSender")
+  receivedRequests FriendRequest[] @relation("RequestReceiver")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  hashToken String   @unique
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
+
+model Chat {
+  id            String    @id @default(uuid()) @db.Uuid
+  type          ChatType
+  name          String?
+  createdById   String    @db.Uuid
+  lastMessageAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  createdBy User @relation("ChatCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  members  ChatMember[]
+  messages Message[]
+
+  directChat DirectChat?
+
+  @@index([type])
+  @@index([lastMessageAt])
+}
+
+model DirectChat {
+  id        String @id @default(uuid()) @db.Uuid
+  chatId    String @unique @db.Uuid
+  userOneId String @db.Uuid
+  userTwoId String @db.Uuid
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  userOne User @relation("DirectChatUserOne", fields: [userOneId], references: [id], onDelete: Restrict)
+  userTwo User @relation("DirectChatUserTwo", fields: [userTwoId], references: [id], onDelete: Restrict)
+
+  @@unique([userOneId, userTwoId])
+  @@index([userTwoId])
+}
+
+model ChatMember {
+  id       String           @id @default(uuid()) @db.Uuid
+  chatId   String           @db.Uuid
+  userId   String           @db.Uuid
+  role     ConversationRole @default(MEMBER)
+  joinedAt DateTime         @default(now())
+  leftAt   DateTime?
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([chatId, userId])
+  @@index([userId, leftAt])
+  @@index([chatId, leftAt])
+}
+
+model Message {
+  id        String   @id @default(uuid()) @db.Uuid
+  content   String   @db.Text
+  chatId    String   @db.Uuid
+  senderId  String   @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  sender User @relation(fields: [senderId], references: [id], onDelete: Restrict)
+
+  @@index([chatId, createdAt, id])
+  @@index([senderId])
+}
+
+model FriendRequest {
+  id          String              @id @default(uuid()) @db.Uuid
+  senderId    String              @db.Uuid
+  receiverId  String              @db.Uuid
+  userPairKey String              @unique
+  status      FriendRequestStatus @default(PENDING)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  sender User @relation("RequestSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  receiver User @relation("RequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([receiverId, status])
+  @@index([senderId, status])
+}
