@@ -10,7 +10,7 @@ export class Repository {
 
 
     public async createUser(data: signUpInput) {
-        await this.client.user.create({
+        return await this.client.user.create({
             data: {
                 username: data.username,
                 email: data.email,
@@ -18,15 +18,68 @@ export class Repository {
             },
             select: {
                 id: true,
+                username: true,
                 email: true
             }
         })
     }
 
 
+    public async createSession(userId: string, hashToken: string, expireAt: Date) {
+        return await this.client.session.create({
+            data: {
+                userId: userId,
+                hashToken: hashToken,
+                expiresAt: expireAt
+            },
+            select: {
+                id: true,
+            }
+        })
+    }
 
 
+    public async findValidSession(hashToken: string) {
+        return await this.client.session.findFirst({
+            where: {
+                hashToken,
+                expiresAt: {
+                    gt: new Date()
+                }
+            },
+            include: {
+                user: {
+                    select: {
+                        id: true,
+                        username: true,
+                        email: true,
+                        isActive: true
+                    }
+                }
+            }
+        });
+    }
+
+    public async deleteSession(hashToken: string) {
+        return await this.client.session.deleteMany({
+            where: {
+                hashToken
+            }
+        });
+    }
 
 
+    public async signin(email: string) {
+        return this.client.user.findUnique({
+            where: {
+                email: email
+            },
+            select: {
+                id: true,
+                email: true,
+                password: true
+            }
+        })
+    }
 
 }
