@@ -1,7 +1,8 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import router from "./src/auth/auth-routes";
+import authRoute from "./src/auth/auth-routes";
+import friendRoute from "./src/friend/friend-route"
 
 const app = express();
 
@@ -10,7 +11,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-app.use("/api/v1", router);
+app.use("/api/v1/auth", authRoute);
+app.use("/api/v1/friends", friendRoute);
 
 app.get("/", (req, res) => {
     res.status(200).json({

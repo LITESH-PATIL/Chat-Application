@@ -10,7 +10,7 @@ import { Service } from "../auth/auth-service";
 declare global {
     namespace Express {
         interface Request {
-            user?: {
+            user: {
                 id: string;
                 username: string;
                 email: string;
