@@ -14,60 +14,50 @@ import { prisma } from "../../../db/lib/client";
 
 const router = Router();
 
-// Friend dependencies
 const repository = new Repository(prisma);
 const service = new Service(repository);
 const controller = new Controller(service);
 
-// Authentication dependencies
 const authRepository = new AuthRepository(prisma);
 const authService = new AuthService(authRepository);
 
 const authenticate = authMiddleware(authService);
 
-// Send friend request
 router.post(
     "/requests/:userId",
     authenticate,
     controller.sendRequest
 );
 
-// Accept friend request
 router.patch(
     "/requests/:requestId/accept",
     authenticate,
     controller.acceptRequest
 );
 
-// Reject friend request
 router.patch(
     "/requests/:requestId/reject",
     authenticate,
     controller.rejectRequest
 );
 
-// Cancel friend request
 router.patch(
     "/requests/:requestId/cancel",
     authenticate,
     controller.cancelRequest
 );
-
-// Get incoming requests
 router.get(
     "/requests/received",
     authenticate,
     controller.getIncomingRequests
 );
 
-// Get outgoing requests
 router.get(
     "/requests/sent",
     authenticate,
     controller.getOutgoingRequests
 );
 
-// Get friends
 router.get(
     "/",
     authenticate,

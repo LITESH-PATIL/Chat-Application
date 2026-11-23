@@ -17,6 +17,7 @@ const service = new Service(repository);
 
 const controller = new AuthController(service);
 
+const authenticate = authMiddleware(service);
 
 router.post("/signup", controller.signup.bind(controller));
 
@@ -24,7 +25,7 @@ router.post("/signin", controller.signin.bind(controller));
 
 router.get(
     "/me",
-    authMiddleware(service),
+    authenticate,
     controller.me.bind(controller)
 );
 

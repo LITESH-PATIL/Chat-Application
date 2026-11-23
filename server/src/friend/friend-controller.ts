@@ -8,25 +8,17 @@ import type {
 import { Service } from "./friend-service";
 
 export class Controller {
-    private readonly service: Service;
+    constructor(private readonly service: Service) { }
 
-    constructor(service: Service) {
-        this.service = service;
-    }
-
-    // Send friend request
     public sendRequest = async (
-        req: Request<{ userId: string }>,
+        req: Request,
         res: Response,
         next: NextFunction
     ) => {
         try {
-            const senderId = req.user.id;
-            const receiverId = req.params.userId;
-
             const result = await this.service.sendRequest(
-                senderId,
-                receiverId
+                req.user.id,
+                String(req.params.userId)
             );
 
             res.status(201).json({
@@ -39,15 +31,14 @@ export class Controller {
         }
     };
 
-    // Accept friend request
     public acceptRequest = async (
-        req: Request<{ requestId: string }>,
+        req: Request,
         res: Response,
         next: NextFunction
     ) => {
         try {
             const result = await this.service.acceptRequest(
-                req.params.requestId,
+                String(req.params.requestId),
                 req.user.id
             );
 
@@ -61,15 +52,14 @@ export class Controller {
         }
     };
 
-    // Reject friend request
     public rejectRequest = async (
-        req: Request<{ requestId: string }>,
+        req: Request,
         res: Response,
         next: NextFunction
     ) => {
         try {
             const result = await this.service.rejectRequest(
-                req.params.requestId,
+                String(req.params.requestId),
                 req.user.id
             );
 
@@ -83,15 +73,14 @@ export class Controller {
         }
     };
 
-    // Cancel friend request
     public cancelRequest = async (
-        req: Request<{ requestId: string }>,
+        req: Request,
         res: Response,
         next: NextFunction
     ) => {
         try {
             const result = await this.service.cancelRequest(
-                req.params.requestId,
+                String(req.params.requestId),
                 req.user.id
             );
 
@@ -105,7 +94,6 @@ export class Controller {
         }
     };
 
-    // Get incoming friend requests
     public getIncomingRequests = async (
         req: Request,
         res: Response,
@@ -128,7 +116,6 @@ export class Controller {
         }
     };
 
-    // Get outgoing friend requests
     public getOutgoingRequests = async (
         req: Request,
         res: Response,
@@ -151,16 +138,13 @@ export class Controller {
         }
     };
 
-    // Get friends
     public getFriends = async (
         req: Request,
         res: Response,
         next: NextFunction
     ) => {
         try {
-            const result = await this.service.getFriends(
-                req.user.id
-            );
+            const result = await this.service.getFriends(req.user.id);
 
             res.status(200).json({
                 success: true,
