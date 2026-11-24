@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import authRoute from "./src/auth/auth-routes";
 import friendRoute from "./src/friend/friend-route"
+import chatRoute from "./src/chat/chat-route"
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.use(cookieParser());
 
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/friends", friendRoute);
+app.use("/api/v1/chats", chatRoute);
 
 app.get("/", (req, res) => {
     res.status(200).json({

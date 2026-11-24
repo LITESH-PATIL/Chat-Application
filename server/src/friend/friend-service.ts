@@ -11,7 +11,6 @@ export class Service {
     }
 
     public async sendRequest(senderId: string, receiverId: string) {
-
         if (senderId === receiverId) {
             throw new AppError(
                 ErrorCode.VALIDATION_ERROR,
@@ -22,66 +21,39 @@ export class Service {
         const receiver = await this.repo.findUserById(receiverId);
 
         if (!receiver) {
-            throw new AppError(
-                ErrorCode.NOT_FOUND,
-                "User not found"
-            );
+            throw new AppError(ErrorCode.NOT_FOUND, "User not found");
         }
 
         if (!receiver.isActive) {
-            throw new AppError(
-                ErrorCode.FORBIDDEN,
-                "User account is inactive"
-            );
+            throw new AppError(ErrorCode.FORBIDDEN, "User account is inactive");
         }
 
         const userPairKey = [senderId, receiverId].sort().join("_");
-
-        const existingRequest =
-            await this.repo.findRequestByPairKey(userPairKey);
+        const existingRequest = await this.repo.findRequestByPairKey(userPairKey);
 
         if (existingRequest) {
-
             if (existingRequest.status === "ACCEPTED") {
-                throw new AppError(
-                    ErrorCode.CONFLICT,
-                    "You are already friends"
-                );
+                throw new AppError(ErrorCode.CONFLICT, "You are already friends");
             }
 
             if (existingRequest.status === "PENDING") {
-                if (
-                    existingRequest.senderId === receiverId &&
-                    existingRequest.receiverId === senderId
-                ) {
-                    return this.repo.updateRequestStatus(
-                        existingRequest.id,
-                        "ACCEPTED"
-                    );
+                if (existingRequest.senderId === receiverId) {
+                    return this.repo.updateRequestStatus(existingRequest.id, "ACCEPTED");
                 }
 
-                throw new AppError(
-                    ErrorCode.CONFLICT,
-                    "Friend request already sent"
-                );
+                throw new AppError(ErrorCode.CONFLICT, "Friend request already sent");
             }
 
-            return this.repo.updateRequest(
-                existingRequest.id,
-                {
-                    senderId,
-                    receiverId,
-                    status: "PENDING"
-                }
-            );
+            return this.repo.updateRequest(existingRequest.id, {
+                senderId,
+                receiverId,
+                status: "PENDING"
+            });
         }
 
-        return this.repo.createRequest(
-            senderId,
-            receiverId,
-            userPairKey
-        );
+        return this.repo.createRequest(senderId, receiverId, userPairKey);
     }
+
 
     public async acceptRequest(requestId: string, userId: string) {
 
