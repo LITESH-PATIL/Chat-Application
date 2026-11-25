@@ -1,27 +1,11 @@
 
 import { Router } from "express";
 
-import { Repository } from "./friend-repository";
-import { Service } from "./friend-service";
-import { Controller } from "./friend-controller";
+import { controller } from "./friend-dependencies";
 
-import { Repository as AuthRepository } from "../auth/auth-repository";
-import { Service as AuthService } from "../auth/auth-service";
-
-import { authMiddleware } from "../middleware/auth-middleware";
-
-import { prisma } from "../../../db/lib/client";
+import { authenticate } from "../auth/auth-dependencies";
 
 const router = Router();
-
-const repository = new Repository(prisma);
-const service = new Service(repository);
-const controller = new Controller(service);
-
-const authRepository = new AuthRepository(prisma);
-const authService = new AuthService(authRepository);
-
-const authenticate = authMiddleware(authService);
 
 router.post(
     "/requests/:userId",
@@ -46,6 +30,7 @@ router.patch(
     authenticate,
     controller.cancelRequest.bind(controller)
 );
+
 router.get(
     "/requests/received",
     authenticate,

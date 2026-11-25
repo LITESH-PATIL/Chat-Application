@@ -1,9 +1,14 @@
-import { Router, type Request, type Response, type NextFunction } from "express";
+
+import {
+    Router,
+    type Request,
+    type Response,
+    type NextFunction
+} from "express";
+
 import { z } from "zod";
 
-import { Repository } from "./chat-repository";
-import { Service } from "./chat-service";
-import { Controller } from "./chat-controller";
+import { controller } from "./chat-dependencies";
 
 import {
     createDirectChatSchema,
@@ -13,17 +18,19 @@ import {
     updateGroupChatSchema
 } from "./chat-validation";
 
-import { authMiddleware } from "../middleware/auth-middleware";
-import { prisma } from "../../../db/lib/client";
+import { authenticate } from "../auth/auth-dependencies";
 
 const router = Router();
 
-const repository = new Repository(prisma);
-const service = new Service(repository);
-const controller = new Controller(service);
-
-function validate(schema: z.ZodType, source: "params" | "body" | "query") {
-    return function (req: Request, res: Response, next: NextFunction) {
+function validate(
+    schema: z.ZodType,
+    source: "params" | "body" | "query"
+) {
+    return function (
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ) {
         const result = schema.safeParse(req[source]);
 
         if (!result.success) {
@@ -38,7 +45,11 @@ function validate(schema: z.ZodType, source: "params" | "body" | "query") {
     };
 }
 
-function validateGroupUpdate(req: Request, res: Response, next: NextFunction) {
+function validateGroupUpdate(
+    req: Request,
+    res: Response,
+    next: NextFunction
+) {
     const result = updateGroupChatSchema.safeParse({
         ...req.params,
         ...req.body
@@ -57,35 +68,35 @@ function validateGroupUpdate(req: Request, res: Response, next: NextFunction) {
 
 router.post(
     "/direct/:userId",
-    authMiddleware,
+    authenticate,
     validate(createDirectChatSchema, "params"),
     controller.createDirectChat
 );
 
 router.post(
     "/group",
-    authMiddleware,
+    authenticate,
     validate(createGroupChatSchema, "body"),
     controller.createGroupChat
 );
 
 router.get(
     "/",
-    authMiddleware,
+    authenticate,
     validate(chatListQuerySchema, "query"),
     controller.getUserChats
 );
 
 router.get(
     "/:chatId",
-    authMiddleware,
+    authenticate,
     validate(chatIdSchema, "params"),
     controller.getChatDetails
 );
 
 router.patch(
     "/:chatId",
-    authMiddleware,
+    authenticate,
     validateGroupUpdate,
     controller.updateGroupName
 );

@@ -4,6 +4,7 @@ import cors from "cors";
 import authRoute from "./src/auth/auth-routes";
 import friendRoute from "./src/friend/friend-route"
 import chatRoute from "./src/chat/chat-route"
+import { errorMiddleware } from "./src/middleware/error-middleware";
 
 const app = express();
 
@@ -21,5 +22,6 @@ app.get("/", (req, res) => {
         message: "API is working perfectly!"
     });
 });
+app.use(errorMiddleware);
 
 export default app;
