@@ -8,7 +8,7 @@ import {
 
 import { z } from "zod";
 
-import { controller } from "./chat-dependencies";
+import { controller, authenticate } from "./chat-dependencies";
 
 import {
     createDirectChatSchema,
@@ -18,7 +18,6 @@ import {
     updateGroupChatSchema
 } from "./chat-validation";
 
-import { authenticate } from "../auth/auth-dependencies";
 
 const router = Router();
 

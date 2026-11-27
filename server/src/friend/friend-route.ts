@@ -3,7 +3,7 @@ import { Router } from "express";
 
 import { controller } from "./friend-dependencies";
 
-import { authenticate } from "../auth/auth-dependencies";
+import { authenticate } from "../auth/auth-dependency";
 
 const router = Router();
 

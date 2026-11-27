@@ -7,7 +7,7 @@ import type {
 import { Service } from "./auth-service";
 import { COOKIE_NAME, cookieOptions } from "../cookie/cookie";
 
-export class AuthController {
+export class Controller {
 
     private readonly service: Service;
 

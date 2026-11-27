@@ -4,7 +4,7 @@ import { Router } from "express";
 import {
     controller,
     authenticate
-} from "./auth-dependencies";
+} from "./auth-dependency";
 
 const router = Router();
 
