@@ -5,6 +5,7 @@ import authRoute from "./src/auth/auth-routes";
 import friendRoute from "./src/friend/friend-route"
 import chatRoute from "./src/chat/chat-route"
 import { errorMiddleware } from "./src/middleware/error-middleware";
+import chatMemberRoute from "./src/chat-member/chat-member-route";
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use(cookieParser());
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/friends", friendRoute);
 app.use("/api/v1/chats", chatRoute);
+app.use("/api/v1/chats", chatMemberRoute);
 
 app.get("/", (req, res) => {
     res.status(200).json({
