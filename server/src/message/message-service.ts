@@ -148,7 +148,7 @@ export class Service {
         const result = messages.slice(0, limit);
 
         const nextCursor = hasMore
-            ? result[result.length - 1].id
+            ? result[result.length - 1]?.id ?? null
             : null;
 
         return {

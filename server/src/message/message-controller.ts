@@ -29,7 +29,7 @@ export class Controller {
             );
 
             const message = await this.service.sendMessage(
-                req.params.chatId,
+                String(req.params.chatId),
                 req.user.id,
                 content
             );
@@ -54,7 +54,7 @@ export class Controller {
                 getMessagesQuerySchema.parse(req.query);
 
             const result = await this.service.getMessages(
-                req.params.chatId,
+                String(req.params.chatId),
                 req.user.id,
                 limit,
                 cursor
@@ -83,7 +83,7 @@ export class Controller {
 
             const message =
                 await this.service.updateMessage(
-                    req.params.messageId,
+                    String(req.params.messageId),
                     req.user.id,
                     content
                 );
@@ -105,7 +105,7 @@ export class Controller {
     ) {
         try {
             await this.service.deleteMessage(
-                req.params.messageId,
+                String(req.params.messageId),
                 req.user.id
             );
 

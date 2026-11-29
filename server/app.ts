@@ -6,6 +6,7 @@ import friendRoute from "./src/friend/friend-route"
 import chatRoute from "./src/chat/chat-route"
 import { errorMiddleware } from "./src/middleware/error-middleware";
 import chatMemberRoute from "./src/chat-member/chat-member-route";
+import messageRoute from "./src/message/message-route";
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/friends", friendRoute);
 app.use("/api/v1/chats", chatRoute);
 app.use("/api/v1/chats", chatMemberRoute);
+app.use("/messages", messageRoute);
 
 app.get("/", (req, res) => {
     res.status(200).json({
