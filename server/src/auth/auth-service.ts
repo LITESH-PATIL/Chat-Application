@@ -37,7 +37,6 @@ export class Service {
 
 
 
-
     public async signup(data: signUpInput) {
         const parsed = registerSchema.safeParse(data);
 
@@ -49,11 +48,32 @@ export class Service {
         }
 
         try {
+            const existingEmail = await this.repo.findUserByEmail(
+                parsed.data.email
+            );
+
+            if (existingEmail) {
+                throw new AppError(
+                    ErrorCode.CONFLICT,
+                    "Email already exists"
+                );
+            }
+
+            const existingUsername = await this.repo.findUserByUsername(
+                parsed.data.username
+            );
+
+            if (existingUsername) {
+                throw new AppError(
+                    ErrorCode.CONFLICT,
+                    "Username already exists"
+                );
+            }
+
             const hashPassword = await bcrypt.hash(
                 parsed.data.password,
                 10
             );
-
             const account = await this.repo.createUser({
                 ...parsed.data,
                 password: hashPassword
@@ -75,7 +95,6 @@ export class Service {
             throw error;
         }
     }
-
 
 
     public async signin(data: signInInput) {

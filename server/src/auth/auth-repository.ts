@@ -24,6 +24,20 @@ export class Repository {
         })
     }
 
+    async findUserByUsername(username: string) {
+        return this.client.user.findUnique({
+            where: {
+                username
+            }
+        });
+    }
+    async findUserByEmail(email: string) {
+        return this.client.user.findUnique({
+            where: {
+                email
+            }
+        });
+    }
 
     public async createSession(userId: string, hashToken: string, expireAt: Date) {
         return await this.client.session.create({
