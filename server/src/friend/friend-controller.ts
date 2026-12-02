@@ -10,11 +10,11 @@ import { Service } from "./friend-service";
 export class Controller {
     constructor(private readonly service: Service) { }
 
-    public sendRequest = async (
+    public async sendRequest(
         req: Request,
         res: Response,
         next: NextFunction
-    ) => {
+    ) {
         try {
             const result = await this.service.sendRequest(
                 req.user.id,
@@ -31,11 +31,11 @@ export class Controller {
         }
     };
 
-    public acceptRequest = async (
+    public async acceptRequest(
         req: Request,
         res: Response,
         next: NextFunction
-    ) => {
+    ) {
         try {
             const result = await this.service.acceptRequest(
                 String(req.params.requestId),

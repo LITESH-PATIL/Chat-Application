@@ -5,7 +5,6 @@ import { fromZodError } from "zod-validation-error";
 import bcrypt from "bcrypt";
 import type { signInInput, signUpInput } from "./auth-types";
 import { loginSchema, registerSchema } from "./auth-validation";
-// import { Prisma } from "../../../db/generated/prisma/client";
 import { generateSessionToken, hashSessionToken } from "../utils/session";
 import { storeSession, getSession, deleteSession } from "../../../redis/session/redis-session";
 
@@ -137,7 +136,6 @@ export class Service {
 
 
     public async verifySession(token: string) {
-
         if (!token) {
             throw new AppError(
                 ErrorCode.UNAUTHORIZED,
@@ -151,17 +149,13 @@ export class Service {
 
         try {
             redisUserId = await getSession(hashToken);
-            console.log("cache Hit");
         } catch (error) {
             console.error("Redis unavailable:", error);
         }
 
-        const session = await this.repo.findValidSession(
-            hashToken
-        );
+        const session = await this.repo.findValidSession(hashToken);
 
         if (!session) {
-
             await deleteSession(hashToken).catch(() => { });
 
             throw new AppError(
@@ -170,10 +164,7 @@ export class Service {
             );
         }
 
-        if (
-            redisUserId &&
-            redisUserId !== session.userId
-        ) {
+        if (redisUserId && redisUserId !== session.userId) {
             throw new AppError(
                 ErrorCode.UNAUTHORIZED,
                 "Invalid session"
@@ -188,16 +179,13 @@ export class Service {
         }
 
         if (!redisUserId) {
-
-            try {
-                await storeSession(
-                    hashToken,
-                    session.userId,
-                    session.expiresAt
-                );
-            } catch (error) {
+            await storeSession(
+                hashToken,
+                session.userId,
+                session.expiresAt
+            ).catch(error => {
                 console.error("Redis restoration failed:", error);
-            }
+            });
         }
 
         return {
@@ -206,6 +194,7 @@ export class Service {
             email: session.user.email
         };
     }
+
 
     public async logout(token: string) {
 

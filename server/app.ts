@@ -19,7 +19,7 @@ app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/friends", friendRoute);
 app.use("/api/v1/chats", chatRoute);
 app.use("/api/v1/chats", chatMemberRoute);
-app.use("/messages", messageRoute);
+app.use("/api/v1/messages", messageRoute);
 
 app.get("/", (req, res) => {
     res.status(200).json({
